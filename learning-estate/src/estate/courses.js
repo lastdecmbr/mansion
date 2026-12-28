@@ -17,13 +17,11 @@ export function readCustom() {
   }
 }
 
-/* Blok dipisah baris kosong: baris pertama nama bagian, sisanya topik. */
-export function parseOutline(text) {
-  return text.split(/\n\s*\n/).map(block => block.split("\n").map(l => l.trim()).filter(Boolean))
-    .filter(lines => lines.length)
-    .map(([name, ...topics]) => ({ name, topics }));
-}
-export const toOutline = course => course.floors.map(f => [f.name, ...f.topics.map(t => t.title)].join("\n")).join("\n\n");
+/* Form -> data: baris kosong diabaikan. */
+export const cleanParts = parts => parts
+  .map(p => ({ name: p.name.trim(), topics: p.topics.map(t => t.trim()).filter(Boolean) }))
+  .filter(p => p.name || p.topics.length);
+export const toParts = course => course.floors.map(f => ({ name: f.name, topics: f.topics.map(t => t.title) }));
 
 /* cocokkan berdasarkan nama dulu, lalu posisi (ganti nama tetap menyimpan centang) */
 function match(next, old, nameOf, oldNameOf) {
@@ -37,8 +35,8 @@ function match(next, old, nameOf, oldNameOf) {
   });
 }
 
-export function buildCourse(existing, { name, style, outline }) {
-  const parsed = parseOutline(outline);
+export function buildCourse(existing, { name, style, parts }) {
+  const parsed = cleanParts(parts);
   let nextFloor = existing?.nextFloor || 1, nextTopic = existing?.nextTopic || 1;
   const oldFloors = match(parsed, existing?.floors || [], f => f.name, f => f.name);
   const floors = parsed.map((floor, i) => {

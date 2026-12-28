@@ -177,3 +177,81 @@ p { margin: 0; }
 .gallery figcaption { display: grid; padding: 9px; font-size: 12px; color: var(--muted); }
 .gallery figcaption strong { font-family: var(--serif); font-size: 14px; color: var(--ink); }
 @media (max-width: 760px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .steps { grid-template-columns: minmax(0, 1fr); } .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.part { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 10px 12px 12px; border: 2px solid #ecdfca; border-radius: 16px; }
+.part legend { padding: 0 6px; font-weight: 800; font-size: 13px; }
+.subs { display: grid; gap: 6px; padding-left: 14px; border-left: 3px solid #ecdfca; }
+.sub { display: flex; gap: 4px; }
+.sub input { flex: 1; min-width: 0; }
+.sub button { flex: none; width: 44px; border: 0; background: none; font-size: 22px; }
+.part-actions { display: flex; justify-content: space-between; gap: 8px; }
+.part-actions button { min-height: 44px; border: 0; background: none; font-weight: 800; font-size: 13px; }
+.remove-part { margin-left: auto; color: #a4402d; }
+
+/* ---------- menu, timer, insights ---------- */
+.estate { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.tabs { position: fixed; z-index: 20; left: 50%; translate: -50% 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; width: min(calc(100% - 24px), 420px); padding: 5px; gap: 4px; border-radius: 24px; background: #fffdf7; box-shadow: 0 8px 28px rgba(80, 55, 60, .22); }
+.tabs button { display: grid; flex: 1; justify-items: center; min-height: 52px; padding: 5px 0; border: 0; border-radius: 19px; background: none; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tabs button span { font-size: 19px; }
+.tabs button[aria-current] { background: var(--soft); color: var(--accent); }
+.panel { display: grid; gap: 14px; width: min(100%, 520px); margin: 12px auto 0; padding: 20px 18px; border-radius: 24px; background: #fffdf7; box-shadow: var(--shadow); }
+.panel h2 { font-size: 24px; }
+.panel h3 { font-size: 16px; margin-top: 8px; }
+.panel label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+.panel select { min-height: 44px; min-width: 0; width: 60%; padding: 0 12px; border: 2px solid #ecdfca; border-radius: 14px; background: #fff; font: inherit; font-size: 16px; }
+.hint { font-size: 12px; color: var(--muted); }
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: #f3ecdf; }
+.segmented button { flex: 1; min-height: 40px; border: 0; border-radius: 99px; background: none; font-size: 12px; font-weight: 800; }
+.segmented button[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: var(--shadow); }
+.dial { display: grid; place-items: center; justify-self: center; width: min(62vw, 250px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--accent) var(--done), #efe8dc 0); }
+.dial div { display: grid; place-content: center; justify-items: center; width: 88%; height: 88%; border-radius: 50%; background: #fffdf7; }
+.dial strong { font: 700 48px var(--serif); font-variant-numeric: tabular-nums; color: var(--ink); }
+.dial span { font-size: 11px; color: var(--muted); }
+.timer-actions { display: flex; gap: 10px; }
+.timer-actions .primary { flex: 2; }
+.timer-actions .secondary { flex: 1; min-height: 46px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stats div { display: grid; gap: 3px; padding: 12px 8px; border-radius: 16px; background: var(--soft); text-align: center; }
+.stats span { font-size: 10px; color: var(--muted); }
+.stats strong { font: 700 17px var(--serif); color: var(--ink); }
+.bars { display: flex; gap: 8px; height: 170px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 4px; }
+.bars small { min-height: 15px; font-size: 10px; color: var(--muted); }
+.bars span { display: flex; flex: 1; align-items: flex-end; width: 100%; overflow: hidden; border-radius: 9px; background: #f3ecdf; }
+.bars i { display: block; width: 100%; border-radius: 9px; background: var(--accent); }
+.bars b { font-size: 10px; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px dashed #ece4d4; font-size: 14px; }
+
+/* ---------- ringkas di HP ---------- */
+@media (max-width: 620px) {
+  .topbar { min-height: 50px; }
+  .hero { padding: 0 0 18px; gap: 0; }
+  .hero > div:first-child { display: none; }
+  .overall-panel { padding: 13px 16px; border-radius: 18px; }
+  .overall-heading h2 { font-size: 18px; }
+  .overall-heading .eyebrow { display: none; }
+  .overall-number { font-size: 24px; }
+  .progress-track { margin: 8px 0 6px; }
+  .house-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 12px; }
+  .house-card, .house-card:last-child:nth-child(odd) { flex: 0 0 132px; scroll-snap-align: start; border-radius: 18px; }
+  .house-card .house-art, .house-card:last-child:nth-child(odd) .house-art { aspect-ratio: 4 / 3; }
+  .house-info { padding: 8px 9px 10px; }
+  .house-card strong { font-size: 15px; overflow-wrap: anywhere; }
+  .house-style, .house-subtitle { display: none; }
+  .study-section { margin-top: 20px; }
+  .study-header { align-items: center; padding: 13px 15px; margin-bottom: 12px; border-radius: 18px; }
+  .study-header h2 { font-size: 24px; }
+  .study-header p { display: none; }
+  .subject-progress strong { font-size: 26px; }
+  .site-frame { aspect-ratio: 2 / 1; max-height: 24vh; }
+  .footer { margin-top: 28px; }
+  .landing { padding-top: 22px; }
+  .landing h1 { font-size: 34px; }
+  .landing-art { width: min(100%, 320px); margin-top: 4px; }
+  .steps { margin: 26px 0; gap: 8px; }
+  .steps li { padding: 14px; }
+  .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.section-heading { display: flex; justify-content: space-between; align-items: center; }
+@media (max-width: 620px) { .section-heading { margin-bottom: 8px; } .section-heading .eyebrow { display: none; } .section-heading h2 { font-size: 20px; } }

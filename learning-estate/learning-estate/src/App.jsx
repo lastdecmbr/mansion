@@ -5,6 +5,9 @@ import { THEMES } from "./estate/themes.js";
 import Mansion from "./estate/Mansion.jsx";
 import HouseEditor from "./estate/HouseEditor.jsx";
 import Landing from "./estate/Landing.jsx";
+import FocusView, { clock } from "./estate/FocusView.jsx";
+import Insights from "./estate/Insights.jsx";
+import { useFocus } from "./estate/focus.js";
 import { CUSTOM_KEY, readCustom, buildCourse } from "./estate/courses.js";
 
 const STORAGE_KEY = "the-learning-estate-progress-v1";
@@ -48,6 +51,8 @@ export default function App() {
   const studyRef = useRef(null);
   const [custom, setCustom] = useState(readCustom);
   const [editor, setEditor] = useState(null);
+  const [tab, setTab] = useState("estate");
+  const focus = useFocus();
   // pengguna lama (sudah punya progress) langsung masuk
   const [landing, setLanding] = useState(() => !localStorage.getItem(INTRO_KEY) && !localStorage.getItem(STORAGE_KEY)?.includes("true"));
 
@@ -157,6 +162,8 @@ export default function App() {
   const shownFloors = preview ? currentFloors.map(f => ({ ...f, done: f.total })) : currentFloors;
   if (landing) return <Landing onStart={enter} onCreate={() => { enter(); setEditor({}); }} />;
 
+  const houses = courses.map(c => ({ id: c.subject, name: nameOf(c) }));
+  const openTab = next => { setTab(next); window.scrollTo(0, 0); };
   const themeVars = { "--accent": theme.accent, "--soft": theme.soft, "--sky": theme.sky[0], "--cream": theme.sky[1] };
 
   return (
@@ -166,6 +173,10 @@ export default function App() {
         <span className="top-note">a personal archive of becoming</span>
       </header>
 
+      {tab === "focus" && <FocusView focus={focus} houses={houses} />}
+      {tab === "insights" && <Insights log={focus.live} houses={houses} />}
+
+      {tab === "estate" && <>
       <section className="hero">
         <div>
           <p className="eyebrow">YOUR KNOWLEDGE, YOUR ESTATE</p>
@@ -277,6 +288,13 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      </>}
+
+      <nav className="tabs" aria-label="Menu">
+        {[["estate", "🏡", "estate"], ["focus", "⏱️", focus.running ? clock(focus.left) : "focus"], ["insights", "📊", "insights"]].map(([key, icon, label]) =>
+          <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => openTab(key)}><span aria-hidden="true">{icon}</span>{label}</button>)}
+      </nav>
 
       {editor && <HouseEditor course={editor.course} onSave={saveHouse} onDelete={deleteHouse} onClose={() => setEditor(null)} />}
 
