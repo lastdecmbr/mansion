@@ -127,8 +127,8 @@ p { margin: 0; }
 @media (max-width: 620px) {
   .top-note { display: none; }
   .house-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .house-card:last-child { grid-column: 1 / -1; }
-  .house-card:last-child .house-art { aspect-ratio: 2 / 1; }
+  .house-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .house-card:last-child:nth-child(odd) .house-art { aspect-ratio: 2 / 1; }
   .study-header { padding: 17px; }
   .floor-toolbar input { width: 100%; }
   .site-bar > span { display: none; }
@@ -139,3 +139,41 @@ p { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .sparkle { display: none; }
 }
+
+/* ---------- editor rumah & landing ---------- */
+.section-heading { gap: 12px; }
+.primary, .secondary, .danger { min-height: 46px; padding: 0 22px; border: 0; border-radius: 99px; font-weight: 800; }
+.primary { background: var(--accent, #a14c68); color: #fff; box-shadow: var(--shadow); }
+.secondary { min-height: 40px; background: #fff; color: var(--accent, #a14c68); border: 2px solid currentColor; }
+.study-header .secondary { margin-top: 10px; }
+.danger { background: #fbe9df; color: #9d4a34; }
+.overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 12px; background: rgba(60, 45, 65, .55); }
+.editor { position: relative; display: grid; gap: 12px; width: min(100%, 620px); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 24px 20px; border-radius: 24px; background: #fffaf0; }
+.editor h2 { font-size: 24px; padding-right: 36px; }
+.editor label, .editor .label { display: grid; gap: 5px; font-weight: 800; font-size: 13px; }
+.editor small { font-weight: 500; color: var(--muted); }
+.editor input, .editor textarea { width: 100%; padding: 11px 13px; border: 2px solid #ecdfca; border-radius: 14px; background: #fff; font-size: 16px; font-weight: 400; }
+.editor-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; font-size: 28px; }
+.style-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.style-grid button { overflow: hidden; padding: 0; border: 3px solid transparent; border-radius: 14px; background: #fff; font-size: 10px; font-weight: 700; }
+.style-grid button[aria-pressed="true"] { border-color: var(--accent); }
+.style-grid .mansion, .gallery .mansion { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.style-grid .building, .gallery .building, .landing-art .building { cursor: inherit; }
+.style-grid span { display: block; padding: 4px 2px; }
+.editor-error { color: #a4402d; font-weight: 700; font-size: 13px; }
+
+.landing { min-height: 100vh; padding: 34px max(18px, calc(50% - 540px)) 56px; text-align: center; background: linear-gradient(180deg, #ffe0d2, #fff8ea 45%, #eef5dc); }
+.landing-hero { display: grid; justify-items: center; gap: 14px; }
+.landing h1 { font-size: clamp(36px, 7vw, 68px); max-width: 760px; }
+.landing h1 em { color: #a14c68; }
+.landing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.landing-art { width: min(100%, 820px); margin-top: 12px; overflow: hidden; border: 6px solid #fff; border-radius: 30px; box-shadow: var(--shadow); }
+.landing-art .mansion { display: block; width: 100%; aspect-ratio: 4 / 3; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 44px 0; padding: 0; list-style: none; }
+.steps li { display: grid; justify-items: center; gap: 5px; padding: 20px 14px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.steps b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fbe7ec; color: #a14c68; }
+.gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0 32px; }
+.gallery figure { margin: 0; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.gallery figcaption { display: grid; padding: 9px; font-size: 12px; color: var(--muted); }
+.gallery figcaption strong { font-family: var(--serif); font-size: 14px; color: var(--ink); }
+@media (max-width: 760px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .steps { grid-template-columns: minmax(0, 1fr); } .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

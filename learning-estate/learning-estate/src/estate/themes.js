@@ -29,4 +29,22 @@ export const THEMES = {
     walls: ["#fbdccb", "#f6cfd4", "#fff0d2"], trim: "#b56b72", roof: "#a9708f", roof2: "#d98c80", glass: "#ffe3b0", lit: "#ffd36e",
     parts: ["the reading hall", "poetry wing", "novel wing", "letter court", "grammar court", "story tower", "sonnet tower", "library porch", "ink room", "essay room", "drama west", "fable east", "quill nook", "bookbindery", "the lantern tower"],
   },
+  HISTORY: {
+    name: "the classic manor", subtitle: "stories carved in warm stone", icon: "♜", style: "european classic",
+    sky: ["#f6dfc0", "#fff6e6"], ground: "#c9d79a", path: "#eeddbb", accent: "#93602f", soft: "#f8ead2",
+    walls: ["#f8e9cc", "#efd9b0", "#f3e2c4"], trim: "#a87d52", roof: "#c97d5d", roof2: "#8d9fb0", glass: "#d5e6ee", lit: "#ffdf8a",
+  },
+  TECH: {
+    name: "the pixel loft", subtitle: "ideas compiled into rooms", icon: "⌘", style: "digital studio",
+    sky: ["#c5e4ff", "#efeaff"], ground: "#bfe0cf", path: "#e4e9f5", accent: "#2f6f8f", soft: "#dff0f7",
+    walls: ["#f4fbff", "#d8ecf8", "#e9e4fb"], trim: "#4f8aa8", roof: "#7cc6c0", roof2: "#b3a3ee", glass: "#cdeefd", lit: "#c9ffd9",
+  },
+  SAKURA: {
+    name: "the sakura house", subtitle: "a quiet garden for new tongues", icon: "✿", style: "blossom pavilion",
+    sky: ["#ffd8e4", "#fff3e8"], ground: "#c6dda2", path: "#f4e3d3", accent: "#b04a6f", soft: "#fde5ee",
+    walls: ["#fffaf4", "#fde8e4", "#fff1dc"], trim: "#a86a5f", roof: "#e58aa6", roof2: "#7fa8a0", glass: "#fdeccf", lit: "#ffe0a0",
+  },
 };
+// nama bangunan untuk rumah buatan sendiri
+const PARTS = ["the main hall", "west wing", "east wing", "west court", "east court", "west tower", "east tower", "the front porch", "garden room", "tea room", "far west wing", "far east wing", "west cottage", "east cottage", "the high spire"];
+for (const t of Object.values(THEMES)) t.parts ||= PARTS;

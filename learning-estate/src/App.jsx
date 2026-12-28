@@ -3,6 +3,9 @@ import "./App.css";
 import { CURRICULA } from "./data/curricula.js";
 import { THEMES } from "./estate/themes.js";
 import Mansion from "./estate/Mansion.jsx";
+import HouseEditor from "./estate/HouseEditor.jsx";
+import Landing from "./estate/Landing.jsx";
+import { CUSTOM_KEY, readCustom, buildCourse } from "./estate/courses.js";
 
 const STORAGE_KEY = "the-learning-estate-progress-v1";
 
@@ -14,6 +17,7 @@ const subjectNames = {
   ENGLISH: "English",
 };
 
+const INTRO_KEY = "the-learning-estate-intro-seen";
 const getTopicId = (subject, floor, topic) => `${subject}-${floor.number}-${topic.number}`;
 
 /* Data rusak disalin ke cadangan dulu, supaya tidak tertimpa data kosong. */
@@ -42,6 +46,19 @@ export default function App() {
   const [fresh, setFresh] = useState(null);
   const [notice, setNotice] = useState(null);
   const studyRef = useRef(null);
+  const [custom, setCustom] = useState(readCustom);
+  const [editor, setEditor] = useState(null);
+  // pengguna lama (sudah punya progress) langsung masuk
+  const [landing, setLanding] = useState(() => !localStorage.getItem(INTRO_KEY) && !localStorage.getItem(STORAGE_KEY)?.includes("true"));
+
+  useEffect(() => {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); }
+    catch (error) { console.warn("Gagal menyimpan rumah", error); }
+  }, [custom]);
+
+  const courses = [...CURRICULA, ...custom];
+  const themeOf = c => (c.style ? { ...THEMES[c.style], name: `${c.name} house`, art: c.style } : { ...THEMES[c.subject], art: c.subject });
+  const nameOf = c => c.name || subjectNames[c.subject];
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
@@ -63,16 +80,16 @@ export default function App() {
     const done = floor.topics.filter(t => isDone(subject, floor, t)).length;
     return { done, total: floor.topics.length, percent: floor.topics.length ? Math.round(done / floor.topics.length * 100) : 0 };
   };
-  const floorsOf = subject => CURRICULA.find(c => c.subject === subject).floors.map(f => floorStats(subject, f));
+  const floorsOf = subject => courses.find(c => c.subject === subject).floors.map(f => floorStats(subject, f));
   const sum = list => {
     const done = list.reduce((a, f) => a + f.done, 0), total = list.reduce((a, f) => a + f.total, 0);
     return { done, total, percent: total ? Math.round(done / total * 100) : 0 };
   };
 
-  const stats = Object.fromEntries(CURRICULA.map(c => [c.subject, floorsOf(c.subject)]));
+  const stats = Object.fromEntries(courses.map(c => [c.subject, floorsOf(c.subject)]));
   const overall = sum(Object.values(stats).flat());
-  const current = CURRICULA.find(c => c.subject === activeSubject);
-  const theme = THEMES[activeSubject];
+  const current = courses.find(c => c.subject === activeSubject) || CURRICULA[0];
+  const theme = themeOf(current);
   const currentFloors = stats[activeSubject];
   const currentStats = sum(currentFloors);
   const openIndex = current.floors.findIndex(f => expandedFloor === `${activeSubject}-${f.number}`);
@@ -91,22 +108,41 @@ export default function App() {
     if (!checking) { setFresh(null); setNotice(null); return; }
 
     const floors = stats[subject];
-    const index = CURRICULA.find(c => c.subject === subject).floors.indexOf(floor);
+    const course = courses.find(c => c.subject === subject);
+    const t = themeOf(course);
+    const index = course.floors.indexOf(floor);
     const n = floors[index].done + 1;
     setFresh({ floor: index, n });
 
     const before = sum(floors), after = before.done + 1;
     const crossed = [100, 75, 50, 25].find(m => before.done / before.total * 100 < m && after / before.total * 100 >= m);
-    const part = THEMES[subject].parts[index];
-    if (crossed === 100) setNotice({ big: true, title: "your mansion is complete!", text: `${THEMES[subject].name} stands finished.` });
-    else if (n === floor.topics.length) setNotice({ big: true, title: `${part} is finished`, text: crossed ? `the roof is on, and ${subjectNames[subject]} reached ${crossed}%.` : "the roof is on. on to the next one." });
-    else if (crossed) setNotice({ big: true, title: `${crossed}% of ${THEMES[subject].name}`, text: "a new milestone for your estate." });
+    const part = t.parts[index];
+    if (crossed === 100) setNotice({ big: true, title: "your mansion is complete!", text: `${t.name} stands finished.` });
+    else if (n === floor.topics.length) setNotice({ big: true, title: `${part} is finished`, text: crossed ? `the roof is on, and ${nameOf(course)} reached ${crossed}%.` : "the roof is on. on to the next one." });
+    else if (crossed) setNotice({ big: true, title: `${crossed}% of ${t.name}`, text: "a new milestone for your estate." });
     else setNotice({ title: `+1 piece for ${part}`, text: `${n} of ${floor.topics.length}` });
+  }
+
+  function enter() {
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* penyimpanan penuh */ }
+    setLanding(false); window.scrollTo(0, 0);
+  }
+  function saveHouse(form) {
+    const course = buildCourse(editor.course, form);
+    setCustom(list => (editor.course ? list.map(c => c.subject === course.subject ? course : c) : [...list, course]));
+    setActiveSubject(course.subject); setExpandedFloor(`${course.subject}-${course.floors[0].number}`);
+    setQuery(""); setFresh(null); setPreview(false); setView("estate"); setEditor(null);
+    setNotice({ title: editor.course ? "house updated" : "your new house is ready", text: "check off a topic to start building." });
+    requestAnimationFrame(() => studyRef.current?.scrollIntoView());
+  }
+  function deleteHouse() {
+    setCustom(list => list.filter(c => c.subject !== editor.course.subject));
+    setActiveSubject("MATHEMATICS"); setExpandedFloor("MATHEMATICS-1"); setEditor(null);
   }
 
   function chooseSubject(subject) {
     setActiveSubject(subject);
-    setExpandedFloor(`${subject}-1`);
+    setExpandedFloor(`${subject}-${courses.find(c => c.subject === subject).floors[0].number}`);
     setQuery(""); setFresh(null); setPreview(false); setView("estate");
     studyRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
@@ -119,19 +155,21 @@ export default function App() {
   })).filter(floor => floor.topics.length);
 
   const shownFloors = preview ? currentFloors.map(f => ({ ...f, done: f.total })) : currentFloors;
+  if (landing) return <Landing onStart={enter} onCreate={() => { enter(); setEditor({}); }} />;
+
   const themeVars = { "--accent": theme.accent, "--soft": theme.soft, "--sky": theme.sky[0], "--cream": theme.sky[1] };
 
   return (
     <main className="estate" style={themeVars}>
       <header className="topbar">
-        <a className="wordmark" href="#" onClick={e => e.preventDefault()}>🏡 THE LEARNING ESTATE</a>
+        <a className="wordmark" href="#" title="back to the welcome page" onClick={e => { e.preventDefault(); setLanding(true); window.scrollTo(0, 0); }}>🏡 THE LEARNING ESTATE</a>
         <span className="top-note">a personal archive of becoming</span>
       </header>
 
       <section className="hero">
         <div>
           <p className="eyebrow">YOUR KNOWLEDGE, YOUR ESTATE</p>
-          <h1>five houses. <em>one curious mind.</em></h1>
+          <h1>{courses.length === 5 ? "five" : courses.length} houses. <em>one curious mind.</em></h1>
           <p className="hero-description">a place to build knowledge slowly, one room at a time.</p>
         </div>
         <div className="overall-panel">
@@ -145,18 +183,18 @@ export default function App() {
       </section>
 
       <section>
-        <div className="section-heading"><div><span className="eyebrow">CHOOSE YOUR DESTINATION</span><h2>the five houses</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">CHOOSE YOUR DESTINATION</span><h2>your houses</h2></div><button className="secondary" onClick={() => setEditor({})}>＋ new house</button></div>
         <div className="house-grid">
-          {CURRICULA.map(c => {
-            const t = THEMES[c.subject];
+          {courses.map(c => {
+            const t = themeOf(c);
             const s = sum(stats[c.subject]);
             return (
               <button key={c.subject} aria-pressed={activeSubject === c.subject} className={`house-card ${activeSubject === c.subject ? "selected" : ""}`}
                 style={{ "--accent": t.accent, "--soft": t.soft }} onClick={() => chooseSubject(c.subject)}>
-                <span className="house-art"><Mansion subject={c.subject} t={t} floors={stats[c.subject]} id={`card-${c.subject}`} label={`${t.name}, ${s.percent}% built`} /></span>
+                <span className="house-art"><Mansion subject={t.art} t={t} floors={stats[c.subject]} id={`card-${c.subject}`} label={`${t.name}, ${s.percent}% built`} /></span>
                 <span className="house-info">
                   <span className="house-style">{t.icon} {t.style}</span>
-                  <strong>{subjectNames[c.subject]}</strong>
+                  <strong>{nameOf(c)}</strong>
                   <span className="house-subtitle">{t.name}</span>
                   <span className="mini-track"><i style={{ width: `${s.percent}%` }} /></span>
                   <span className="house-meta">{s.done}/{s.total} topics <b>{s.percent}%</b></span>
@@ -171,8 +209,9 @@ export default function App() {
         <div className="study-header">
           <div>
             <span className="eyebrow">NOW EXPLORING · {theme.style.toUpperCase()}</span>
-            <h2>{subjectNames[activeSubject]}</h2>
+            <h2>{nameOf(current)}</h2>
             <p>{theme.name}: {theme.subtitle}</p>
+            {current.style && <button className="secondary" onClick={() => setEditor({ course: current })}>✎ edit house</button>}
           </div>
           <div className="subject-progress"><strong>{currentStats.percent}%</strong><span>{currentStats.done} / {currentStats.total} topics</span></div>
         </div>
@@ -180,7 +219,7 @@ export default function App() {
         <div className="study-body">
           <div className="site">
             <div className="site-frame">
-              <Mansion subject={activeSubject} t={theme} floors={shownFloors} id="main" fresh={preview ? null : fresh}
+              <Mansion subject={theme.art} t={theme} floors={shownFloors} id="main" fresh={preview ? null : fresh}
                 focus={view === "part" && openIndex >= 0 ? openIndex : null} selected={openIndex}
                 onSelect={i => { setExpandedFloor(`${activeSubject}-${current.floors[i].number}`); setQuery(""); }}
                 label={`${theme.name}: ${completeParts} of ${currentFloors.length} buildings finished`} />
@@ -191,7 +230,7 @@ export default function App() {
               <span>{completeParts} of {currentFloors.length} buildings finished</span>
               <div>
                 <button aria-pressed={view === "part"} disabled={openIndex < 0} onClick={() => setView(v => v === "part" ? "estate" : "part")}>{view === "part" ? "see whole estate" : "zoom to building"}</button>
-                <button aria-pressed={preview} onClick={() => { setPreview(v => !v); setView("estate"); }}>{preview ? "back to my progress" : "peek finished"}</button>
+                <button aria-pressed={preview} onClick={() => { setPreview(v => !v); setView("estate"); setNotice(null); }}>{preview ? "back to my progress" : "peek finished"}</button>
               </div>
             </div>
           </div>
@@ -238,6 +277,8 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {editor && <HouseEditor course={editor.course} onSave={saveHouse} onDelete={deleteHouse} onClose={() => setEditor(null)} />}
 
       <footer className="footer">
         <span>THE LEARNING ESTATE</span><span>built one topic at a time · your progress is saved on this device</span>

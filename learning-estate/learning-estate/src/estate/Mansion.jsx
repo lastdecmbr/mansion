@@ -18,6 +18,9 @@ const SHAPE = {
   CHEMISTRY: { tower: [0.8, 1.02], wing: [1, 0.7], main: [0.82, 1.18] },
   BIOLOGY: { tower: [0.95, 0.72], wing: [1.12, 0.68], court: [1.02, 0.86], main: [1.3, 0.78] },
   ENGLISH: { tower: [0.78, 1.12], wing: [1, 0.86], main: [0.94, 1.02] },
+  HISTORY: { tower: [0.9, 0.86], wing: [1.16, 0.82], main: [1.12, 0.94] },
+  TECH: { tower: [1.05, 1.1], wing: [0.9, 1.08], court: [0.88, 1.05], main: [0.9, 1.12] },
+  SAKURA: { tower: [0.82, 0.95], wing: [1.08, 0.62], court: [1, 0.82], main: [1.15, 0.7] },
 };
 const slotFor = (subject, i) => {
   const [x, base, w, h, kind] = SLOTS[i % SLOTS.length];
@@ -43,6 +46,17 @@ function Landmark({ subject, t, slot }) {
   if (subject === "BIOLOGY") return <g>
     {[-1, 1].map(d => <g key={d} transform={`translate(${x + d * (w / 2 + 14)} ${base})`}><path d="M0 0v-70" stroke="#96745a" strokeWidth="8" /><g fill="#86bd72" stroke="#6f9e63" strokeWidth="2"><circle cx="-14" cy="-74" r="20" /><circle cx="15" cy="-80" r="22" /><circle cx="0" cy="-102" r="22" /></g><g fill="#f59ca9"><circle cx="-10" cy="-82" r="4" /><circle cx="12" cy="-94" r="4" /><circle cx="18" cy="-70" r="4" /></g></g>)}
   </g>;
+  if (subject === "HISTORY") return <g fill="#fff6df" stroke={t.trim} strokeWidth="2">
+    {[-0.4, -0.22, 0.22, 0.4].map(k => <g key={k}><rect x={x + w * k - 5} y={base - 66} width="10" height="60" /><rect x={x + w * k - 8} y={base - 72} width="16" height="6" /></g>)}<circle cx={x} cy={y - 20} r="9" />
+  </g>;
+  if (subject === "TECH") return <g stroke={t.trim} strokeWidth="2.5">
+    <path d={`M${x - w / 2} ${base - 40}h-28v-60M${x + w / 2} ${base - 40}h28v-60`} fill="none" />{[-1, 1].map(d => <circle key={d} cx={x + d * (w / 2 + 28)} cy={base - 108} r="10" fill="#c9ffd9" />)}
+    <rect x={x - 28} y={y - 68} width="56" height="34" rx="6" fill="#fff" /><path d={`M${x - 14} ${y - 59}l-7 8 7 8M${x + 14} ${y - 59}l7 8 -7 8M${x + 4} ${y - 61}l-8 20`} fill="none" />
+  </g>;
+  if (subject === "SAKURA") return <g>
+    <g fill="none" stroke="#d96f62" strokeWidth="7" strokeLinecap="round"><path d={`M${x - 36} ${base + 40}v-38M${x + 36} ${base + 40}v-38M${x - 50} ${base + 2}h100M${x - 40} ${base + 14}h80`} /></g>
+    {[-1, 1].map(d => <g key={d} transform={`translate(${x + d * (w / 2 + 20)} ${base})`}><path d="M0 0v-62" stroke="#8a6a58" strokeWidth="8" /><g fill="#f9b8cc"><circle cx="-14" cy="-70" r="20" /><circle cx="16" cy="-74" r="21" /><circle cx="0" cy="-95" r="22" /></g></g>)}
+  </g>;
   return <g>
     <circle cx={x} cy={y - 24} r="17" fill="#fffaf0" stroke={t.trim} strokeWidth="3.5" /><path d={`M${x} ${y - 35}v11l8 5`} fill="none" stroke={t.trim} strokeWidth="2.5" strokeLinecap="round" />
     {[-1, 1].map(d => <g key={d} stroke="#fff6e6" strokeWidth="1.5">{["#a9708f", "#7fa7c9", "#e2a14f", "#8fae7a"].map((c, i) => <rect key={c} x={x + d * 36 - 7 + i * 1.5} y={base - 20 - i * 12} width="16" height="12" rx="1.5" fill={c} />)}</g>)}
@@ -50,7 +64,7 @@ function Landmark({ subject, t, slot }) {
 }
 
 export function planPart(total) {
-  const courses = Math.min(14, Math.max(2, Math.round(total * 0.4)));
+  const courses = Math.max(1, Math.min(14, total - 1, Math.max(2, Math.round(total * 0.4))));
   return { courses, rest: Math.max(0, total - courses - 1) };
 }
 
@@ -80,6 +94,9 @@ function Window({ subject, t, x, y }) {
     return <g><path d={`M${x - 5} ${y}h10v9a11 11 0 1 1 -10 0z`} {...frame} fill={tint} /><path d={`M${x - 9} ${y + 19}q9 -5 18 0`} fill="none" stroke="#fff" strokeWidth="2.5" /></g>;
   }
   if (subject === "BIOLOGY") return <g><path d={`M${x - 11} ${y + 28}v-17q11 -17 22 0v17z`} {...frame} /><path d={`M${x} ${y + 2}v26M${x} ${y + 17}l-9 -7M${x} ${y + 17}l9 -7`} stroke={t.trim} strokeWidth="1.3" fill="none" /></g>;
+  if (subject === "HISTORY") return <g><path d={`M${x - 9} ${y + 28}v-19a9 9 0 0 1 18 0v19z`} {...frame} /><path d={`M${x - 13} ${y + 30}h26M${x} ${y}v28`} stroke={t.trim} strokeWidth="2" /></g>;
+  if (subject === "TECH") return <g><rect x={x - 13} y={y + 2} width="26" height="21" rx="4" {...frame} /><path d={`M${x - 7} ${y + 8}l5 4 -5 4M${x + 1} ${y + 17}h7`} stroke={t.trim} strokeWidth="2" fill="none" /></g>;
+  if (subject === "SAKURA") return <g><circle cx={x} cy={y + 14} r="12.5" {...frame} /><path d={`M${x - 12} ${y + 14}h24M${x} ${y + 2}v24M${x - 7} ${y + 4}v20M${x + 7} ${y + 4}v20`} stroke={t.trim} strokeWidth="1.1" /></g>;
   return <g><path d={`M${x - 10} ${y + 27}v-18a10 10 0 0 1 20 0v18z`} {...frame} /><path d={`M${x} ${y}v27M${x - 10} ${y + 13}h20`} stroke={t.trim} strokeWidth="1.3" /><rect x={x - 14} y={y + 27} width="28" height="5" rx="1.5" fill={t.trim} /></g>;
 }
 
@@ -103,6 +120,18 @@ function roofShape(subject, [x, base, w, h, kind]) {
     return { body: `M${l - 6} ${y}C${l} ${y - rise * 0.9} ${x - 12} ${y - rise * 0.8} ${x} ${y - rise * 1.15}C${x + 12} ${y - rise * 0.8} ${r} ${y - rise * 0.9} ${r + 6} ${y}z`,
       line: `M${x} ${y - rise * 1.15}V${y}M${x} ${y - rise * 1.1}Q${l + w * 0.2} ${y - rise * 0.6} ${l + w * 0.22} ${y}M${x} ${y - rise * 1.1}Q${r - w * 0.2} ${y - rise * 0.6} ${r - w * 0.22} ${y}`, top: y - rise * 1.15 };
   }
+  if (subject === "HISTORY") {
+    const d = tall ? rise * 0.75 : 24;
+    return { body: `M${l - 10} ${y}L${x} ${y - d}L${r + 10} ${y}z`, line: `M${l + w * 0.12} ${y - 5}L${x} ${y - d + 9}L${r - w * 0.12} ${y - 5}`, top: y - d };
+  }
+  if (subject === "TECH") {
+    const d = tall ? 42 : 26;
+    return { body: `M${l - 5} ${y}v-${d * 0.45}L${r + 5} ${y - d}V${y}z`, line: `M${l + 8} ${y - d * 0.3}L${r - 8} ${y - d * 0.72}`, top: y - d };
+  }
+  if (subject === "SAKURA") {
+    const d = tall ? rise : 30;
+    return { body: `M${l - 22} ${y - 9}Q${l} ${y + 2} ${l + w * 0.14} ${y - 4}L${x - w * 0.2} ${y - d}H${x + w * 0.2}L${r - w * 0.14} ${y - 4}Q${r} ${y + 2} ${r + 22} ${y - 9}Q${r + 6} ${y + 9} ${r - 6} ${y + 4}H${l + 6}Q${l - 6} ${y + 9} ${l - 22} ${y - 9}z`, line: `M${x - w * 0.18} ${y - d + 6}H${x + w * 0.18}`, top: y - d };
+  }
   const steep = tall ? rise * 1.35 : rise * 1.2;
   return { body: `M${l - 11} ${y + 3}Q${x - w * 0.18} ${y - steep * 0.35} ${x} ${y - steep}Q${x + w * 0.18} ${y - steep * 0.35} ${r + 11} ${y + 3}z`, line: `M${l + w * 0.14} ${y - 6}H${r - w * 0.14}`, top: y - steep };
 }
@@ -112,6 +141,9 @@ function Finial({ subject, t, x, y }) {
   if (subject === "PHYSICS") return <g><path d={`M${x} ${y}v-14`} stroke={t.trim} strokeWidth="2.5" /><circle cx={x} cy={y - 20} r="6" fill="#ffd86b" /><ellipse cx={x} cy={y - 20} rx="13" ry="4" fill="none" stroke={t.trim} strokeWidth="1.8" transform={`rotate(-22 ${x} ${y - 20})`} /></g>;
   if (subject === "CHEMISTRY") return <g fill="#fff" stroke={t.roof2} strokeWidth="2"><circle cx={x + 3} cy={y - 9} r="5" /><circle cx={x - 6} cy={y - 22} r="7" /><circle cx={x + 7} cy={y - 34} r="4" /></g>;
   if (subject === "BIOLOGY") return <g fill={t.roof2}><path d={`M${x} ${y}q-18 -6 -16 -22q17 2 16 22zM${x} ${y}q18 -8 17 -25q-18 3 -17 25z`} /></g>;
+  if (subject === "HISTORY") return <g stroke={t.trim} strokeWidth="2" fill="#fff6df"><rect x={x - 7} y={y - 8} width="14" height="9" /><circle cx={x} cy={y - 15} r="7" /></g>;
+  if (subject === "TECH") return <g fill="none" stroke={t.trim} strokeWidth="2.5"><path d={`M${x} ${y}v-16M${x - 9} ${y - 20}q9 -9 18 0M${x - 14} ${y - 27}q14 -14 28 0`} /><circle cx={x} cy={y - 17} r="3" fill="#ffd86b" /></g>;
+  if (subject === "SAKURA") return <g fill="#f7a8c0">{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx={x} cy={y - 19} rx="4.5" ry="7" transform={`rotate(${a} ${x} ${y - 12})`} />)}<circle cx={x} cy={y - 12} r="3.5" fill="#ffe59a" /></g>;
   return <g><path d={`M${x} ${y}v-24`} stroke={t.trim} strokeWidth="2.5" /><path d={`M${x} ${y - 24}q11 -5 20 1v12q-9 -5 -20 0z`} fill="#f2b84b" /></g>;
 }
 
@@ -125,6 +157,9 @@ function Detail({ subject, t, i, x, y }) {
   if (subject === "PHYSICS") return <g><path d={`M${x} ${y}v-15`} stroke={t.trim} strokeWidth="2" /><circle cx={x} cy={y - 18} r="5" fill="#fff1a8" stroke={t.trim} strokeWidth="1.5" /></g>;
   if (subject === "CHEMISTRY") return <g><path d={`M${x - 2.5} ${y - 17}h5v7l5 8q1 2 -2 2h-11q-3 0 -2 -2l5 -8z`} fill="#fff" stroke={t.trim} strokeWidth="1.5" /><path d={`M${x - 6} ${y - 4}h12l2 3h-16z`} fill={c} /></g>;
   if (subject === "BIOLOGY") return <g fill="#7fb86a"><ellipse cx={x - 4} cy={y - 7} rx="4" ry="9" transform={`rotate(-30 ${x - 4} ${y - 7})`} /><ellipse cx={x + 4} cy={y - 7} rx="4" ry="9" transform={`rotate(30 ${x + 4} ${y - 7})`} /><ellipse cx={x} cy={y - 10} rx="3.5" ry="10" fill="#9fce7f" /></g>;
+  if (subject === "HISTORY") return <g fill="#fff6df" stroke={t.trim} strokeWidth="1.5"><path d={`M${x - 3} ${y}v-12h6v12z`} /><path d={`M${x - 7} ${y - 12}h14v-4h-14z`} /></g>;
+  if (subject === "TECH") return <g><rect x={x - 6} y={y - 12} width="12" height="12" rx="2" fill={c} /><path d={`M${x} ${y - 12}v-6`} stroke={t.trim} strokeWidth="1.5" /><circle cx={x} cy={y - 18} r="2" fill={t.trim} /></g>;
+  if (subject === "SAKURA") return <g><path d={`M${x} ${y}v-9`} stroke="#8a6a58" strokeWidth="2" /><ellipse cx={x} cy={y - 14} rx="6" ry="7" fill="#ffc9a8" stroke={t.trim} strokeWidth="1.3" /><path d={`M${x - 5} ${y - 21}h10`} stroke={t.trim} strokeWidth="2" /></g>;
   return <g stroke="#fff6e6" strokeWidth="1"><rect x={x - 8} y={y - 6} width="16" height="6" rx="1" fill="#a9708f" /><rect x={x - 7} y={y - 12} width="14" height="6" rx="1" fill="#7fa7c9" /><rect x={x - 6} y={y - 17} width="13" height="5" rx="1" fill="#e2a14f" /></g>;
 }
 
@@ -149,7 +184,7 @@ function Building({ subject, t, slot, index, done, total, fresh, onSelect, selec
   const wallH = (h * built) / courses;
   const spots = windowSpots(slot);
   const after = Math.max(0, Math.min(done - courses, rest));
-  const windows = Math.min(after, spots.length);
+  const windows = total > 0 && done >= total ? spots.length : Math.min(after, spots.length);
   const details = Math.max(0, after - spots.length);
   const detailTotal = Math.max(0, rest - spots.length);
   const complete = total > 0 && done >= total;
@@ -230,7 +265,7 @@ export default function Mansion({ subject, t, floors, id, fresh, focus, selected
     const height = h + 140, width = Math.max(w + 70, height * 1.5);
     box = `${x - width / 2} ${base - h - 90} ${width} ${height}`;
   }
-  const all = floors.every(f => f.total > 0 && f.done >= f.total);
+  const all = floors.length > 0 && floors.every(f => f.total > 0 && f.done >= f.total);
 
   return <svg className="mansion" viewBox={box} preserveAspectRatio="xMidYMax meet" role="img" aria-label={label}>
     <Scenery subject={subject} t={t} id={`sky-${id}`} />
